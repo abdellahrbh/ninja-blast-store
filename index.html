@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOMAD — Ninja Blast, blender portable rechargeable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F262B;
+    --bg-alt: #163137;
+    --panel: #1A383F;
+    --mango: #FF8A3D;
+    --berry: #C23A63;
+    --cream: #F6EFE4;
+    --sage: #8FB3AC;
+    --line: rgba(246,239,228,0.14);
+    --radius: 18px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Manrope', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+  }
+  .mono{font-family:'Space Mono', monospace;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  section{padding:96px 0;position:relative;}
+
+  ::selection{background:var(--mango);color:var(--bg);}
+  :focus-visible{outline:2px solid var(--mango);outline-offset:3px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* NAV */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(15,38,43,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px; max-width:1120px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:800; font-size:1.3rem; letter-spacing:-0.02em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--mango);}
+  .nav-cta{
+    background:var(--mango); color:var(--bg); font-weight:700;
+    padding:10px 20px; border-radius:999px; font-size:0.9rem;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .nav-cta:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(255,138,61,0.35);}
+
+  /* HERO */
+  .hero{
+    padding-top:64px;
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Space Mono', monospace; font-size:0.75rem;
+    color:var(--mango); text-transform:uppercase; letter-spacing:0.12em;
+    border:1px solid rgba(255,138,61,0.4); padding:6px 12px; border-radius:999px;
+    margin-bottom:22px;
+  }
+  .hero h1{font-size:clamp(2.4rem, 5vw, 4rem); margin-bottom:20px;}
+  .hero h1 em{font-style:normal; color:var(--mango);}
+  .hero p.lead{color:var(--sage); font-size:1.1rem; max-width:440px; margin-bottom:32px;}
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+  .btn-primary{
+    background:var(--mango); color:var(--bg); font-weight:700;
+    padding:15px 28px; border-radius:999px; display:inline-block;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+    border:none; cursor:pointer; font-size:1rem; font-family:'Manrope',sans-serif;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(255,138,61,0.35);}
+  .btn-ghost{
+    border:1px solid var(--line); color:var(--cream);
+    padding:14px 24px; border-radius:999px; font-weight:600; font-size:0.95rem;
+    transition:border-color 0.2s ease, background 0.2s ease;
+  }
+  .btn-ghost:hover{border-color:var(--mango); background:rgba(255,138,61,0.08);}
+
+  .price-tag{
+    display:flex; align-items:baseline; gap:8px; margin-top:34px;
+    font-family:'Space Mono', monospace;
+  }
+  .price-tag .amount{font-size:1.6rem; font-weight:700; color:var(--cream);}
+  .price-tag .old{font-size:1rem; color:var(--sage); text-decoration:line-through;}
+
+  /* HERO ILLUSTRATION */
+  .hero-art{position:relative; display:flex; flex-direction:column; align-items:center; gap:22px;}
+  .blob{
+    position:absolute; top:10%; width:380px; height:380px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(255,138,61,0.35), transparent 60%),
+               radial-gradient(circle at 65% 70%, rgba(194,58,99,0.28), transparent 60%);
+    filter:blur(10px); z-index:0;
+  }
+  .hero-img-wrap{position:relative; z-index:2;}
+  .hero-img{
+    width:280px; max-width:70vw; border-radius:24px;
+    filter:drop-shadow(0 30px 40px rgba(0,0,0,0.45));
+    transition:opacity 0.25s ease;
+  }
+  .charge-pill{
+    position:absolute; bottom:10px; right:-18px; z-index:3;
+    background:var(--panel); border:1px solid var(--line);
+    padding:10px 14px; border-radius:14px; display:flex; align-items:center; gap:8px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.35);
+  }
+  .charge-bar{width:64px; height:8px; border-radius:99px; background:rgba(246,239,228,0.15); overflow:hidden;}
+  .charge-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--mango), #FFC98A); animation:charge 3s ease-in-out infinite;}
+  @keyframes charge{0%{width:8%;}50%{width:92%;}100%{width:8%;}}
+  .charge-pill span{font-family:'Space Mono', monospace; font-size:0.72rem; color:var(--sage);}
+
+  .color-swatches{display:flex; gap:12px; z-index:2;}
+  .swatch{
+    width:30px; height:30px; border-radius:50%; background:var(--sw);
+    border:2px solid transparent; cursor:pointer; padding:0;
+    transition:transform 0.2s ease, border-color 0.2s ease;
+  }
+  .swatch:hover{transform:translateY(-2px);}
+  .swatch.active{border-color:var(--cream); box-shadow:0 0 0 3px rgba(246,239,228,0.15);}
+
+  /* SECTION LABEL */
+  .section-label{
+    font-family:'Space Mono', monospace; font-size:0.75rem;
+    text-transform:uppercase; letter-spacing:0.14em; color:var(--sage);
+    margin-bottom:12px; display:block;
+  }
+  .section-title{font-size:clamp(1.8rem, 3.4vw, 2.6rem); max-width:600px; margin-bottom:56px;}
+
+  /* FEATURES */
+  .features-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;
+  }
+  .feature-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px 22px; transition:border-color 0.25s ease, transform 0.25s ease;
+  }
+  .feature-card:hover{border-color:rgba(255,138,61,0.5); transform:translateY(-4px);}
+  .feature-card .icon{
+    width:42px; height:42px; border-radius:12px; background:rgba(255,138,61,0.14);
+    display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+  }
+  .feature-card h3{font-size:1.05rem; margin-bottom:8px;}
+  .feature-card p{color:var(--sage); font-size:0.9rem;}
+
+  /* GALLERY */
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:16px;
+  }
+  .photo-card{
+    position:relative; border-radius:var(--radius); overflow:hidden;
+    border:1px solid var(--line); background:linear-gradient(180deg, var(--panel), var(--bg-alt));
+    aspect-ratio:3/4;
+  }
+  .photo-card img{width:100%; height:100%; object-fit:contain; padding:14px;}
+  .photo-tag{
+    position:absolute; bottom:14px; left:14px; right:14px;
+    background:rgba(15,38,43,0.75); backdrop-filter:blur(6px);
+    border:1px solid var(--line); color:var(--cream);
+    font-family:'Space Mono', monospace; font-size:0.72rem;
+    padding:6px 10px; border-radius:999px; text-align:center;
+  }
+
+  /* PRICING - jar card */
+  .pricing{display:grid; grid-template-columns:0.85fr 1.15fr; gap:56px; align-items:center;}
+  .jar-card{
+    position:relative; border-radius:40px 40px 22px 22px; border:1px solid var(--line);
+    background:var(--panel); padding:44px 32px; overflow:hidden; text-align:center;
+    max-width:320px; margin:0 auto;
+  }
+  .jar-card::before{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:0%;
+    background:linear-gradient(180deg, rgba(255,138,61,0.5), rgba(194,58,99,0.45));
+    transition:height 0.6s ease; z-index:0;
+  }
+  .jar-card:hover::before{height:62%;}
+  .jar-card > *{position:relative; z-index:1;}
+  .jar-card .lid{width:70px; height:14px; background:var(--sage); border-radius:8px; margin:0 auto 22px;}
+  .jar-card .price-big{font-family:'Space Mono', monospace; font-size:2.6rem; font-weight:700;}
+  .jar-card .unit{font-size:0.85rem; color:var(--sage); margin-bottom:22px;}
+  .jar-card ul{list-style:none; text-align:left; margin-bottom:26px; font-size:0.9rem;}
+  .jar-card ul li{margin-bottom:9px; display:flex; gap:8px;}
+  .jar-card ul li::before{content:"✓"; color:var(--mango); font-weight:700;}
+
+  .pricing-copy p{color:var(--sage); margin-bottom:16px; max-width:440px;}
+
+  /* FORM */
+  .order-section{background:var(--bg-alt); border-radius:32px; padding:64px 48px;}
+  .order-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px;}
+  .order-copy p{color:var(--sage); margin-top:14px; max-width:380px;}
+  .order-copy .price-tag{margin-top:28px;}
+
+  form{display:grid; gap:16px;}
+  .field{display:grid; gap:6px;}
+  label{font-size:0.82rem; color:var(--sage); font-family:'Space Mono', monospace;}
+  input, select{
+    background:var(--bg); border:1px solid var(--line); color:var(--cream);
+    padding:14px 16px; border-radius:12px; font-family:'Manrope', sans-serif; font-size:0.95rem;
+    transition:border-color 0.2s ease;
+  }
+  input:focus, select:focus{border-color:var(--mango);}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .submit-btn{
+    margin-top:6px; background:var(--mango); color:var(--bg); font-weight:700;
+    padding:16px; border-radius:12px; border:none; cursor:pointer; font-size:1rem;
+    font-family:'Manrope', sans-serif; transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .submit-btn:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(255,138,61,0.3);}
+
+  .thank-you{
+    display:none; text-align:center; padding:40px 20px;
+  }
+  .thank-you.show{display:block; animation:fadeUp 0.5s ease;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
+  .thank-you .check{
+    width:64px; height:64px; border-radius:50%; background:rgba(255,138,61,0.15);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px;
+  }
+  .thank-you h3{margin-bottom:8px;}
+  .thank-you p{color:var(--sage);}
+
+  footer{border-top:1px solid var(--line); padding:36px 0; text-align:center; color:var(--sage); font-size:0.85rem;}
+
+  @media (max-width:980px){
+    .gallery-grid{grid-template-columns:repeat(3, 1fr);}
+  }
+  @media (max-width:860px){
+    .hero, .pricing, .order-grid{grid-template-columns:1fr;}
+    .hero-art{order:-1;}
+    .features-grid{grid-template-columns:1fr 1fr;}
+    .gallery-grid{grid-template-columns:1fr 1fr;}
+    .row-2{grid-template-columns:1fr;}
+    .order-section{padding:40px 24px;}
+    section{padding:64px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span>NOMAD</div>
+    <a href="#commander" class="nav-cta">Commander</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <span class="eyebrow">● En stock — livraison 48h</span>
+      <h1>Ton smoothie,<br>partout, <em>en 20 secondes.</em></h1>
+      <p class="lead">Le mini-blender rechargeable qui tient dans ton sac. Salle de sport, bureau, voiture — mixe où tu veux, sans câble.</p>
+      <div class="hero-actions">
+        <a href="#commander" class="btn-primary">Je commande maintenant</a>
+        <a href="#fiche" class="btn-ghost">Voir les caractéristiques</a>
+      </div>
+      <div class="price-tag">
+        <span class="amount">3 500 DA</span>
+        <span class="old">4 900 DA</span>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="blob"></div>
+      <div class="hero-img-wrap">
+        <img id="heroImg" class="hero-img" src="assets/ninja-bleu.png" alt="Ninja Blast blender portable, coloris Cascade Bluff, rempli de fruits">
+        <div class="charge-pill">
+          <div class="charge-bar"><div class="charge-fill"></div></div>
+          <span>USB-C</span>
+        </div>
+      </div>
+      <div class="color-swatches" id="colorSwatches">
+        <button type="button" class="swatch active" data-color="bleu" data-img="assets/ninja-bleu.png" style="--sw:#5C7A8A;" aria-label="Coloris bleu-gris"></button>
+        <button type="button" class="swatch" data-color="blanc" data-img="assets/ninja-blanc.png" style="--sw:#EDEDED;" aria-label="Coloris blanc"></button>
+        <button type="button" class="swatch" data-color="noir" data-img="assets/ninja-noir.png" style="--sw:#2A2A2A;" aria-label="Coloris noir"></button>
+        <button type="button" class="swatch" data-color="rose" data-img="assets/ninja-rose.png" style="--sw:#E8A9AE;" aria-label="Coloris rose"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="fiche">
+    <span class="section-label">Caractéristiques</span>
+    <h2 class="section-title">Petit format, grosse puissance.</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">🔋</div>
+        <h3>Autonomie 15 jours</h3>
+        <p>Une charge USB-C suffit pour environ 15 utilisations.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚡</div>
+        <h3>Mixage en 20 sec</h3>
+        <p>Lames en acier inoxydable, 4 lames pour un résultat lisse.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💧</div>
+        <h3>Étanche &amp; lavable</h3>
+        <p>Bol détachable, passe sous l'eau, sans risque électrique.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎒</div>
+        <h3>420 g, format sac</h3>
+        <p>Bouteille 380 ml, tient dans n'importe quel sac de sport.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section>
+    <span class="section-label">Le produit</span>
+    <h2 class="section-title">Ninja Blast — disponible en 4 coloris.</h2>
+    <div class="gallery-grid">
+      <div class="photo-card ph-1">
+        <img src="assets/ninja-bleu.png" alt="Ninja Blast coloris bleu-gris, rempli de fruits et légumes">
+        <span class="photo-tag">Cascade Bluff</span>
+      </div>
+      <div class="photo-card">
+        <img src="assets/ninja-blanc.png" alt="Ninja Blast coloris blanc">
+        <span class="photo-tag">Blanc</span>
+      </div>
+      <div class="photo-card">
+        <img src="assets/ninja-noir.png" alt="Ninja Blast coloris noir">
+        <span class="photo-tag">Noir</span>
+      </div>
+      <div class="photo-card">
+        <img src="assets/ninja-rose.png" alt="Ninja Blast coloris rose doré">
+        <span class="photo-tag">Rose doré</span>
+      </div>
+      <div class="photo-card">
+        <img src="assets/ninja-gris-duo.png" alt="Ninja Blast avec gobelet de rechange et couvercle de transport">
+        <span class="photo-tag">Livré avec gobelet + couvercle</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing">
+    <div class="jar-card">
+      <div class="lid"></div>
+      <div class="price-big mono">3 500<span style="font-size:1.1rem;">&nbsp;DA</span></div>
+      <div class="unit">prix unitaire, livraison incluse</div>
+      <ul>
+        <li>1× Ninja Blast portable</li>
+        <li>1× Câble USB-C</li>
+        <li>Garantie 6 mois</li>
+        <li>Livraison 48h (58 wilayas)</li>
+      </ul>
+      <a href="#commander" class="btn-primary" style="width:100%;">Commander</a>
+    </div>
+    <div class="pricing-copy">
+      <span class="section-label">Tarif</span>
+      <h2 class="section-title">Un prix simple, pas de surprise.</h2>
+      <p>Paiement à la livraison. Stock limité pour cette semaine — les commandes sont préparées dans l'ordre d'arrivée.</p>
+      <p>Besoin de plusieurs unités ? Indique la quantité dans le formulaire, on t'envoie le total exact par téléphone.</p>
+    </div>
+  </section>
+
+  <!-- ORDER FORM -->
+  <section id="commander">
+    <div class="order-section">
+      <div class="order-grid">
+        <div class="order-copy">
+          <span class="section-label">Dernière étape</span>
+          <h2 class="section-title" style="margin-bottom:0;">Laisse tes infos, on t'appelle pour confirmer.</h2>
+          <p>Aucun paiement en ligne. Un(e) conseiller(ère) te contacte sous 24h pour confirmer ta commande et l'adresse de livraison.</p>
+          <div class="price-tag"><span class="amount">3 500 DA</span><span class="old">4 900 DA</span></div>
+        </div>
+
+        <div>
+          <form id="orderForm">
+            <div class="row-2">
+              <div class="field">
+                <label for="fullname">Nom complet</label>
+                <input id="fullname" name="fullname" type="text" placeholder="Ex : Amine Belkacem" required>
+              </div>
+              <div class="field">
+                <label for="phone">Numéro de téléphone</label>
+                <input id="phone" name="phone" type="tel" placeholder="05XX XX XX XX" required>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="wilaya">Wilaya</label>
+                <input id="wilaya" name="wilaya" type="text" placeholder="Ex : Alger" required>
+              </div>
+              <div class="field">
+                <label for="qty">Quantité</label>
+                <select id="qty" name="qty">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4+</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="color">Coloris</label>
+                <select id="color" name="color">
+                  <option value="bleu">Cascade Bluff (bleu-gris)</option>
+                  <option value="blanc">Blanc</option>
+                  <option value="noir">Noir</option>
+                  <option value="rose">Rose doré</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="address">Adresse de livraison</label>
+                <input id="address" name="address" type="text" placeholder="Quartier, rue, repère...">
+              </div>
+            </div>
+            <button type="submit" class="submit-btn">Confirmer ma commande</button>
+          </form>
+
+          <div class="thank-you" id="thankYou">
+            <div class="check">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <h3>Merci, commande reçue !</h3>
+            <p>On te contacte très vite pour confirmer les détails.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 NOMAD — Blender portable. Tous droits réservés.</div>
+</footer>
+
+<script>
+  // ⚠️ STEP 1 CONFIG: paste your Google Apps Script Web App URL here (see setup guide).
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwYyii5HIQYsn8ZpGesgKqVeIHUQrgOAN1dSRhttvT4aigluayI5sDI0qqyr4usazsI/exec";
+
+  const form = document.getElementById('orderForm');
+  const thankYou = document.getElementById('thankYou');
+  const submitBtn = form.querySelector('.submit-btn');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const payload = {
+      fullname: form.fullname.value,
+      phone: form.phone.value,
+      wilaya: form.wilaya.value,
+      color: form.color.value,
+      qty: form.qty.value,
+      address: form.address.value
+    };
+
+    if (SCRIPT_URL.indexOf("PASTE_YOUR") === 0) {
+      // Not configured yet — just show the thank-you screen so the demo still works.
+      form.style.display = 'none';
+      thankYou.classList.add('show');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Envoi...';
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors', // Apps Script doesn't send CORS headers; we can't read the response, but the email still sends.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(){
+        form.style.display = 'none';
+        thankYou.classList.add('show');
+      })
+      .catch(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirmer ma commande';
+        alert("Erreur d'envoi, réessaie ou contacte-nous directement.");
+      });
+  });
+
+  // Color swatches: swap hero image + sync with form's color select
+  const heroImg = document.getElementById('heroImg');
+  const swatches = document.querySelectorAll('.swatch');
+  const colorSelect = document.getElementById('color');
+
+  swatches.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      swatches.forEach(function(s){ s.classList.remove('active'); });
+      btn.classList.add('active');
+      heroImg.style.opacity = 0;
+      setTimeout(function(){
+        heroImg.src = btn.dataset.img;
+        heroImg.style.opacity = 1;
+      }, 150);
+      if (colorSelect) colorSelect.value = btn.dataset.color;
+    });
+  });
+</script>
+
+</body>
+</html>
